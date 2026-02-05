@@ -44,25 +44,41 @@
 
     <script src="app.js"></script>
     <script>
-        const registerForm = document.getElementById('register-form');
-        const loginForm = document.getElementById('login-form');
-        const msg = document.getElementById('message');
+    const registerForm = document.getElementById('register-form');
+    const loginForm = document.getElementById('login-form');
+    const msg = document.getElementById('message');
 
-        registerForm.addEventListener('submit', async e => {
-            e.preventDefault();
-            const full_name = document.getElementById('full_name').value;
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            const role = document.getElementById('role').value;
+    // Ensure no stale session remains when visiting register/login page
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("role");
 
-            const res = await registerUser(full_name, email, password, role);
-            if(res.user_id) {
-                saveUserSession({ _id: res.user_id, role });
-                window.location.href = "home.html";
-            } else {
-                msg.textContent = res.message || "Error registering user";
-            }
-        });
+    registerForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const full_name = document.getElementById('full_name').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+
+      // Clear any previous session before creating a new user
+      localStorage.removeItem("token");
+      localStorage.removeItem("userId");
+      localStorage.removeItem("role");
+
+      const res = await registerUser(full_name, email, password, role);
+      if(res.user_id) {
+        // Auto-login to get a fresh token for the new user
+        const loginRes = await loginUser(email, password);
+        if (loginRes.user) {
+          saveUserSession({ _id: loginRes.user._id, role: loginRes.user.role });
+          window.location.href = "home.html";
+        } else {
+          msg.textContent = "Registered. Please log in.";
+        }
+      } else {
+        msg.textContent = res.message || "Error registering user";
+      }
+    });
 
         loginForm.addEventListener('submit', async e => {
             e.preventDefault();

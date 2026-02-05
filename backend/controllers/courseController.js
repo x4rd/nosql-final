@@ -71,26 +71,45 @@ exports.getLessonsByCourse = async (req, res) => {
 exports.topCoursesByProgress = async (req, res) => {
     try {
         const limit = Number(req.query.limit || 5);
-        const data = await Enrollment.aggregate([
-            { $match: { status: { $in: ["active", "completed"] } } },
-            { $group: { _id: "$courseId", avgProgress: { $avg: "$progress" }, enrollments: { $sum: 1 } } },
-            { $sort: { avgProgress: -1, enrollments: -1 } },
-            { $limit: limit },
+        const data = await Course.aggregate([
             {
                 $lookup: {
-                    from: "courses",
-                    localField: "_id",
-                    foreignField: "_id",
-                    as: "course"
+                    from: "enrollments",
+                    let: { courseId: "$_id" },
+                    pipeline: [
+                        {
+                            $match: {
+                                $expr: { $eq: ["$courseId", "$$courseId"] },
+                                status: { $in: ["active", "completed"] }
+                            }
+                        },
+                        { $project: { progress: 1 } }
+                    ],
+                    as: "enrollments"
                 }
             },
-            { $unwind: "$course" },
+            { $unwind: { path: "$enrollments", preserveNullAndEmptyArrays: true } },
+            {
+                $group: {
+                    _id: "$_id",
+                    title: { $first: "$title" },
+                    category: { $first: "$category" },
+                    avgProgress: { $avg: { $ifNull: ["$enrollments.progress", 0] } },
+                    enrollments: {
+                        $sum: {
+                            $cond: [{ $ifNull: ["$enrollments", false] }, 1, 0]
+                        }
+                    }
+                }
+            },
+            { $sort: { avgProgress: -1, enrollments: -1 } },
+            { $limit: limit },
             {
                 $project: {
                     _id: 0,
                     courseId: "$_id",
-                    title: "$course.title",
-                    category: "$course.category",
+                    title: 1,
+                    category: 1,
                     avgProgress: 1,
                     enrollments: 1
                 }
