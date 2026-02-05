@@ -1,0 +1,4 @@
+flowchart LR
+    A["Frontend (HTML/CSS/JS)"] -->|"HTTP (REST)"| B["Backend (Node.js + Express)"]
+    B -->|"Mongoose ODM"| C["MongoDB Database"]
+    B --> D["JWT Auth & Role Checks"]

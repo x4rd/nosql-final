@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - E-Learning Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>E-Learning Platform</h1>
+                <p class="muted">Your learning hub for courses, lessons, and assignments.</p>
+            </div>
+            <button class="danger" onclick="logout()">Logout</button>
+        </header>
+
+        <nav>
+            <a href="profile.html">Profile</a>
+            <a href="enrollments.html">Enrollments</a>
+            <a href="courses.html">Courses</a>
+            <a href="lessons.html">Lessons</a>
+            <a href="assignments.html">Assignments</a>
+            <a href="submissions.html">My Submissions</a>
+            <span id="instructor-links"></span>
+        </nav>
+
+    <div class="card">
+      <h2>Hello, <span id="user-name"></span>!</h2>
+      <p class="meta">Your role: <span id="user-role"></span></p>
+    </div>
+
+    <div class="card">
+      <h2>Top Courses by Progress</h2>
+      <div id="top-progress-list"><p class="muted">Loading...</p></div>
+    </div>
+  </div>
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+      async function loadUserInfo() {
+        const user = await getUser(session.userId);
+        document.getElementById("user-name").textContent = user.full_name;
+        document.getElementById("user-role").textContent = user.role;
+
+                if(user.role === "instructor") {
+                    document.getElementById("instructor-links").innerHTML = `
+                        <a href="create_course.html">Create Course</a>
+                        <a href="create_lesson.html">Create Lesson</a>
+                        <a href="create_assignment.html">Create Assignment</a>
+                    `;
+        }
+      }
+      loadUserInfo();
+
+      async function loadTopProgressUI() {
+        try {
+          const data = await loadTopProgressCourses(5);
+          const container = document.getElementById("top-progress-list");
+          if (!data.length) {
+            container.innerHTML = "<p class=\"muted\">No data yet.</p>";
+            return;
+          }
+          container.innerHTML = `<ol>` + data.map(d => `
+            <li>${d.title} — ${Number(d.avgProgress || 0).toFixed(1)}% (${d.enrollments} enrollments)</li>
+          `).join("") + `</ol>`;
+        } catch (err) {
+          document.getElementById("top-progress-list").innerHTML = "<p class=\"muted\">Failed to load.</p>";
+        }
+      }
+      loadTopProgressUI();
+    }
+  </script>
+</body>
+</html>

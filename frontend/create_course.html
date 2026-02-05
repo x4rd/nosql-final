@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Course</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>Create Course</h1>
+                <p class="muted">Design a new course for your students.</p>
+            </div>
+            <button onclick="goHome()">Back to Home</button>
+        </header>
+
+        <form id="course-form" class="form-card">
+            <input type="text" id="title" placeholder="Course Title" required>
+            <textarea id="description" placeholder="Course Description"></textarea>
+            <input type="text" id="category" placeholder="Category" required>
+            <select id="difficulty_level">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+            <button type="submit">Create Course</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+            async function checkInstructor() {
+                if(session.role !== "instructor") {
+                    alert("Only instructors can create courses");
+                    window.location.href="home.html";
+                }
+            }
+
+            checkInstructor();
+
+            document.getElementById('course-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const user = await getUser(session.userId);
+                const courseData = {
+                    title: document.getElementById("title").value,
+                    description: document.getElementById("description").value,
+                    category: document.getElementById("category").value,
+                    difficulty_level: document.getElementById("difficulty_level").value,
+                    instructor_id: user._id
+                };
+
+                const res = await createCourse(courseData);
+                document.getElementById('message').textContent = res._id ? "Course created!" : "Error creating course";
+                e.target.reset();
+            });
+
+            function goHome() { window.location.href="home.html"; }
+        }
+    </script>
+</body>
+</html>

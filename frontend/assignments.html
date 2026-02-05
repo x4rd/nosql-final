@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assignments</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>Assignments</h1>
+                <p class="muted">Stay on top of tasks and deadlines.</p>
+            </div>
+            <button onclick="goHome()">Back Home</button>
+        </header>
+
+        <div id="assignments-list" class="stack"></div>
+
+        <div id="createAssignmentSection" style="display:none;">
+            <h2>Create Assignment</h2>
+            <input type="text" id="assignmentTitle" placeholder="Title">
+            <input type="text" id="assignmentCourseId" placeholder="Course ID">
+            <button onclick="createAssignment()">Create Assignment</button>
+        </div>
+    </div>
+
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+            window.addCommentUI = async function(assignmentId) {
+            const input = document.getElementById(`comment-${assignmentId}`);
+            const comment = input.value.trim();
+            if (!comment) return alert("Введите комментарий");
+            
+            try {
+                const res = await fetch(`${API_BASE}/assignments/add-comment`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${session.token}`
+                    },
+                    body: JSON.stringify({ assignmentId, comment })
+                });
+                const data = await res.json();
+                const commentsList = document.getElementById(`comments-${assignmentId}`);
+                if (commentsList) {
+                    commentsList.innerHTML = renderComments(data.comments || []);
+                }
+                input.value = "";
+            } catch (err) {
+                console.error(err);
+                alert("Ошибка при добавлении комментария");
+            }
+            }
+            function renderComments(comments = []) {
+                if (comments.length === 0) return "<em>No comments</em>";
+                return comments.map(c => `<li>${c}</li>`).join("");
+            }
+          
+            window.loadAssignmentsPage = async function() {
+                const assignments = await getAssignments();
+                const div = document.getElementById("assignments-list");
+            
+                div.innerHTML = assignments.map(a => `
+                    <div class="assignment-card">
+                        <h3>${a.title}</h3>
+                        <p class="meta"><strong>Course:</strong> ${a.course_id?.title || "N/A"}</p>
+                        <p>${a.description || ""}</p>
+                        <p class="meta"><strong>Deadline:</strong> ${a.deadline ? new Date(a.deadline).toLocaleDateString() : "—"}</p>
+                    
+                        <h4>Comments</h4>
+                        <ul id="comments-${a._id}">${renderComments(a.comments)}</ul>
+                    
+                        <input id="comment-${a._id}" class="comment-input" placeholder="Write comment">
+                        <button onclick="addCommentUI('${a._id}')">Add</button>
+                    
+                        <div class="divider"></div>
+                        <h4>Submit Assignment</h4>
+                        <textarea id="submission-${a._id}" placeholder="Your submission"></textarea>
+                        <button class="secondary" onclick="submitAssignmentUI('${a._id}', '${a.course_id?._id || a.course_id}')">Submit</button>
+                    </div>
+                `).join("");
+            }
+          
+            window.submitAssignmentUI = async function(assignmentId, courseId) {
+                const input = document.getElementById(`submission-${assignmentId}`);
+                const content = input.value.trim();
+                if (!content) return alert("Введите текст submission");
+            
+                try {
+                    const res = await submitAssignment(assignmentId, courseId, content);
+                    if (res.message) {
+                        alert(res.message);
+                    } else {
+                        alert("Submission отправлен!");
+                        input.value = "";
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("Ошибка при отправке submission");
+                }
+            }
+          
+            function goHome() {
+                window.location.href = "home.html";
+            }
+
+            window.addEventListener("DOMContentLoaded", loadAssignmentsPage);
+        }
+      </script>
+</body>
+</html>

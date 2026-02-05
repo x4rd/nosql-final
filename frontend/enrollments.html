@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Enrollments</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>My Enrollments</h1>
+                <p class="muted">Track your enrolled courses and progress.</p>
+            </div>
+            <button onclick="goHome()">Back to Home</button>
+        </header>
+
+        <div class="card">
+            <h2>Enroll in a Course</h2>
+            <select id="courseSelect"></select>
+            <button id="enrollBtn">Enroll</button>
+        </div>
+
+        <h2>Your Enrollments</h2>
+        <div id="enrollments-list" class="stack"><p>Loading...</p></div>
+
+        <h2>Average Progress Over All Courses</h2>
+        <div id="avg-progress" class="card"><p>Loading...</p></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+            document.addEventListener("DOMContentLoaded", async () => {
+                await loadCoursesForEnrollment();
+                await loadEnrollments();
+                await loadAverageProgress();
+
+                document.getElementById("enrollBtn").addEventListener("click", enrollSelectedCourse);
+            });
+
+            function goHome() { window.location.href = "home.html"; }
+        }
+    </script>
+</body>
+</html>

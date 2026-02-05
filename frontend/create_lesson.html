@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Lesson</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>Create Lesson</h1>
+                <p class="muted">Add a lesson to your course with duration and order.</p>
+            </div>
+            <button onclick="goHome()">Back to Home</button>
+        </header>
+
+        <form id="lesson-form" class="form-card">
+            <input type="text" id="title" placeholder="Lesson Title" required>
+            <textarea id="content" placeholder="Lesson Content" required></textarea>
+            <input type="number" id="duration" placeholder="Duration (minutes)" min="0">
+            <input type="number" id="order" placeholder="Order (optional)" min="1">
+            <select id="course-id" required></select>
+            <button type="submit">Create Lesson</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+            async function loadCourses() {
+                if(session.role !== "instructor") {
+                    alert("Only instructors can create lessons");
+                    window.location.href="home.html";
+                    return;
+                }
+                const courses = await getCourses();
+                document.getElementById('course-id').innerHTML = courses.map(c => `<option value="${c._id}">${c.title}</option>`).join('');
+            }
+
+            document.getElementById('lesson-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const title = document.getElementById('title').value;
+                const content = document.getElementById('content').value;
+                const course_id = document.getElementById('course-id').value;
+                const duration = document.getElementById('duration').value;
+                const order = document.getElementById('order').value;
+                try {
+                    const res = await createLesson(title, content, course_id, duration, order);
+                    document.getElementById('message').textContent = res.lessonId ? "Lesson created!" : "Error creating lesson";
+                    e.target.reset();
+                } catch (err) {
+                    document.getElementById('message').textContent = err.message || "Error creating lesson";
+                }
+            });
+
+            function goHome() { window.location.href="home.html"; }
+            loadCourses();
+        }
+    </script>
+</body>
+</html>

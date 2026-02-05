@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>Profile</h1>
+                <p class="muted">Your account details and enrollments.</p>
+            </div>
+            <button onclick="goHome()">Back to Home</button>
+        </header>
+
+        <div id="profile-info" class="card">
+            <p><strong>Name:</strong> <span id="user-name">Loading...</span></p>
+            <p><strong>Email:</strong> <span id="user-email">Loading...</span></p>
+        </div>
+
+        <h2>Your Enrollments</h2>
+        <div id="enrollments-list" class="stack">
+            <p>Loading enrollments...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+        async function loadProfile() {
+            const session = requireAuth();
+            if (!session) return;
+
+            try {
+                const user = await getUser(session.userId);
+                document.getElementById("user-name").textContent = user.full_name || "N/A";
+                document.getElementById("user-email").textContent = user.email || "N/A";
+
+                let enrollments = await getEnrollments();
+                if (!Array.isArray(enrollments)) enrollments = [];
+
+                const myEnrollments = enrollments.filter(e => String(e.userId) === String(session.userId));
+
+                const enrollDiv = document.getElementById("enrollments-list");
+                enrollDiv.innerHTML = myEnrollments.length
+                    ? myEnrollments.map(e => {
+                            const courseTitle = e.courseId?.title || "Untitled Course";
+                            const status = e.status || "Unknown";
+                            const progress = e.progress != null ? e.progress : "N/A";
+                            return `<p>${courseTitle} - Status: ${status}, Progress: ${progress}%</p>`;
+                        }).join('')
+                    : "<p>You are not enrolled in any courses.</p>";
+
+            } catch (err) {
+                console.error("Error loading profile:", err);
+                document.getElementById("enrollments-list").innerHTML = "<p>Failed to load enrollments.</p>";
+            }
+        }
+
+        function goHome() {
+            window.location.href = "home.html";
+        }
+
+        loadProfile();
+        }
+    </script>
+</body>
+</html>

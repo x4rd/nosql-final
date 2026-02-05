@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Assignment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>Create Assignment</h1>
+                <p class="muted">Set up tasks with deadlines for your course.</p>
+            </div>
+            <button onclick="goHome()">Back to Home</button>
+        </header>
+
+        <form id="assignment-form" class="form-card">
+            <input type="text" id="title" placeholder="Assignment Title" required>
+            <textarea id="description" placeholder="Assignment Description"></textarea>
+            <input type="date" id="deadline">
+            <select id="course-id" required></select>
+            <button type="submit">Create Assignment</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+            async function loadCourses() {
+                if(session.role !== "instructor") {
+                    alert("Only instructors can create assignments");
+                    window.location.href="home.html";
+                    return;
+                }
+                const courses = await getCourses();
+                document.getElementById('course-id').innerHTML = courses.map(c => `<option value="${c._id}">${c.title}</option>`).join('');
+            }
+
+            document.getElementById('assignment-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const title = document.getElementById('title').value;
+                const description = document.getElementById('description').value;
+                const course_id = document.getElementById('course-id').value;
+                const deadline = document.getElementById('deadline').value;
+                const res = await createAssignment(title, description, course_id, deadline);
+                document.getElementById('message').textContent = res._id ? "Assignment created!" : "Error creating assignment";
+                e.target.reset();
+            });
+
+            function goHome() { window.location.href="home.html"; }
+            loadCourses();
+        }
+    </script>
+</body>
+</html>

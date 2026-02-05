@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Submissions</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>My Submissions</h1>
+                <p class="muted">Review your submitted work and feedback.</p>
+            </div>
+            <button onclick="goHome()">Back to Home</button>
+        </header>
+    <div id="submissions-list" class="stack"></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+        async function loadSubmissionsPage() {
+    const submissions = await getSubmissions();
+    const div = document.getElementById("submissions-list");
+
+    if (!Array.isArray(submissions) || submissions.length === 0) {
+        div.innerHTML = "<p>No submissions yet</p>";
+        return;
+    }
+
+    div.innerHTML = submissions.map(s => `
+        <div class="submission-item">
+            <h3>Assignment: ${s.assignmentId?.title || "N/A"}</h3>
+            <p class="meta"><strong>Course:</strong> ${s.courseId?.title || "N/A"} (${s.courseId?.category || "N/A"})</p>
+            <p class="meta"><strong>Submitted At:</strong> ${new Date(s.submittedAt).toLocaleString()}</p>
+            <p><strong>Content:</strong> ${s.content}</p>
+            <p><strong>Grade:</strong> ${s.grade ?? "N/A"}</p>
+            <p><strong>Feedback:</strong> ${s.feedback || "No feedback yet"}</p>
+        </div>
+    `).join("");
+}
+
+
+        function goHome() { window.location.href="home.html"; }
+        loadSubmissionsPage();
+        }
+    </script>
+</body>
+</html>

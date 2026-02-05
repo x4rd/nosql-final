@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lessons</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1>Lessons</h1>
+                <p class="muted">Search and filter lessons across all courses.</p>
+            </div>
+            <button onclick="goHome()">Back to Home</button>
+        </header>
+
+        <div class="filter-bar">
+            <input type="text" id="lesson-search" placeholder="Search lessons by title or content">
+            <select id="lesson-course-filter"></select>
+            <input type="number" id="lesson-min-duration" placeholder="Min duration (min)" min="0">
+            <button class="secondary" onclick="applyLessonsFilters()">Apply</button>
+        </div>
+
+        <div id="lessons-page-list" class="stack"></div>
+
+        <div id="lesson-editor" class="modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>Edit Lesson</h3>
+                    <button class="secondary" onclick="closeLessonEditor()">Close</button>
+                </div>
+                <form id="lesson-edit-form">
+                    <input type="hidden" id="edit-lesson-id">
+                    <input type="text" id="edit-lesson-title" placeholder="Lesson title" required>
+                    <textarea id="edit-lesson-content" placeholder="Lesson content"></textarea>
+                    <input type="number" id="edit-lesson-duration" placeholder="Duration (minutes)" min="0">
+                    <input type="number" id="edit-lesson-order" placeholder="Order" min="0">
+                    <button type="submit">Save changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const session = requireAuth();
+        if (session) {
+            loadLessonsPage();
+
+            document.getElementById("lesson-search").addEventListener("input", applyLessonsFilters);
+            document.getElementById("lesson-course-filter").addEventListener("change", applyLessonsFilters);
+            document.getElementById("lesson-min-duration").addEventListener("input", applyLessonsFilters);
+            document.getElementById("lesson-edit-form").addEventListener("submit", async e => {
+                e.preventDefault();
+                await saveLessonEdits();
+            });
+
+            function goHome() { window.location.href="home.html"; }
+        }
+    </script>
+</body>
+</html>

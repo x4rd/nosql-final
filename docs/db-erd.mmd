@@ -1,0 +1,56 @@
+erDiagram
+    USER {
+        ObjectId _id PK
+        string full_name
+        string email
+        string password_hash
+        string role
+        date registration_date
+        string profile_information
+    }
+
+    COURSE {
+        ObjectId _id PK
+        string title
+        string description
+        string category
+        string difficulty_level
+        ObjectId instructor_id FK
+        date createdAt
+    }
+
+    ASSIGNMENT {
+        ObjectId _id PK
+        string title
+        string description
+        date deadline
+        ObjectId course_id FK
+    }
+
+    ENROLLMENT {
+        ObjectId _id PK
+        ObjectId userId FK
+        ObjectId courseId FK
+        date enrollment_date
+        number progress
+        string status
+    }
+
+    SUBMISSION {
+        ObjectId _id PK
+        ObjectId assignmentId FK
+        ObjectId courseId FK
+        ObjectId userId FK
+        date submittedAt
+        string content
+        number grade
+        string feedback
+    }
+
+    USER ||--o{ COURSE : teaches
+    COURSE ||--o{ ASSIGNMENT : has
+    USER ||--o{ ENROLLMENT : enrolls
+    COURSE ||--o{ ENROLLMENT : includes
+    USER ||--o{ SUBMISSION : submits
+    ASSIGNMENT ||--o{ SUBMISSION : receives
+    COURSE ||--o{ SUBMISSION : for
